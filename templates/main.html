@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Freepass Source Evaluation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+<header>
+    <div class="logo">Freepass Source Evaluation</div>
+</header>
+
+<section class="main">
+    {% set offset = 251 * (1 - (bias_mean | abs)) %}
+    {% if bias_mean < 0 %}
+        {% set stroke_color = "#2798F5" %}
+        {% set comment = "leaning left on " ~ (bias_mean | abs * 100) ~ "%" %}
+    {% elif bias_mean | int == 0 %}
+        {% set comment = "source is neutral" %}
+    {% else %}
+        {% set comment = "leaning towards right on " ~ (bias_mean | abs * 100) ~ "%" %}
+        {% set stroke_color = "#C80909" %}
+    {% endif %}
+
+    <h1>Top 10 sources reliability</h1>
+    <div class="gauge">
+        <svg viewBox="0 0 200 120" width="100%">
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#eee" stroke-width="16" stroke-linecap="round"/>
+            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="{{stroke_color}}" stroke-width="16" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="{{offset}}"/>
+        </svg>
+        <text class="typical-text">{{comment}}</text>
+    </div>
+
+    {% set fac_rep_mean = (fac_rep_mean * 100) | round(1) %}
+    <p>Sources: {{ sources }}</p>
+    <p>Factual reporting of sources: {{fac_rep_mean}}%</p>
+
+    <div>
+        <h3>Check individual source:</h3>
+        <form action="/sourceInfo" method="POST">
+            <input type="text" name="sourceName" placeholder="Enter source name">
+            <input class="button-bright" type="submit" value="Submit">
+        </form>
+    </div>
+
+    {% if source != "No" %}
+        {% set offset_single = 251 * (1 - (bias_mean_single | abs)) %}
+        {% if bias_mean_single < 0 %}
+            {% set stroke_color_single = "#2798F5" %}
+            {% set comment_single = "leaning left on " ~ (bias_mean_single| abs * 100) ~ "%" %}
+        {% elif bias_mean_single == 0 %}
+            {% set comment_single = "source is neutral"%}
+        {% else %}
+            {% set comment_single = "leaning towards right on " ~ (bias_mean_single | abs * 100) ~ "%" %}
+            {% set stroke_color_single = "#C80909" %}
+        {% endif %}
+
+        {% set fac_rep_mean_single = (fac_rep_mean_single * 100) | round(1) %}
+
+        <h2>Individual source: {{ source }}</h2>
+        <div class="gauge">
+            <svg viewBox="0 0 200 120" width="100%">
+                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#eee" stroke-width="16" stroke-linecap="round"/>
+                <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="{{stroke_color_single}}" stroke-width="16" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="{{offset_single}}"/>
+            </svg>
+            <text class="typical-text">{{comment_single}}</text>
+        </div>
+        <p>Factual reporting of {{ source }}: {{fac_rep_mean_single}}%</p>
+    {% endif %}
+
+</section>
+</body>
+</html>
